@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Northstar · 短弧转向</title>
+<title>Northstar · 独立刻度与速度条</title>
 <style>
 *{box-sizing:border-box}
 :root{color:#103f35;--pine:#056452;--muted:#527268;--line:#ccded4;font-family:"Segoe UI","Microsoft YaHei",sans-serif;background:#f8faf7}
@@ -44,76 +44,60 @@ a{color:var(--pine);text-underline-offset:4px}
  #stage{height:clamp(365px,48svh,480px)}#bearing{left:12px;top:16px;font-size:15px}#reset{top:9px;right:9px}
 }
 
-.work{display:grid;grid-template-columns:1fr 304px;gap:24px;align-items:stretch}
-.choices{display:flex;flex-direction:column;justify-content:center;gap:16px}
-.setting{border:1px solid var(--line);background:#ffffff;border-radius:21px;padding:18px 18px 16px}
-.setting label,.note,.presets{display:flex;justify-content:space-between;align-items:center}
-.setting label{font-size:16px;font-weight:600;line-height:28px}
-.setting output{color:var(--pine);font:650 22px/1.2 'Segoe UI',sans-serif;font-variant-numeric:tabular-nums}
-.slider{width:100%;height:38px;cursor:pointer;border:0;appearance:none;-webkit-appearance:none;margin:5px 0;display:block;touch-action:none;background:linear-gradient(to right,#138669 var(--pos),#e1ede6 var(--pos)) center/100% 6px no-repeat}
-.slider::-webkit-slider-thumb{width:20px;height:20px;appearance:none;background:#076651;border:3px solid #fff;border-radius:50%;outline:1px solid #96c9b9}
-.slider::-moz-range-thumb{width:16px;height:16px;background:#076651;border:3px solid #fff;border-radius:50%;outline:1px solid #96c9b9}
-.presets{gap:6px}
-.presets button{font-size:14px;font-weight:600;flex:1;color:#396559;background:#eff5f0;min-height:36px;border-radius:12px}
-.presets button:hover{background:#daeae1}
-.presets button[aria-pressed=true]{background:var(--pine);color:white}
-.note{font-size:13px;color:var(--muted);padding:0 5px}
-.note button{color:#056452;min-height:30px;text-decoration:underline;text-underline-offset:4px}
-#stage{height:clamp(408px,53svh,570px)}
-#spot{pointer-events:none;display:none}
-.guide{padding:15px 0}
-#grip{position:relative;z-index:1}
+.work{display:grid;grid-template-columns:1.2fr 1fr;gap:26px}
+#stage{height:auto;min-height:432px}
+#scaleRing{pointer-events:none}
+#spot{display:none;pointer-events:none}
+#tester{display:flex;flex-direction:column;justify-content:space-between;gap:9px}
+.pair,.railTop,.railLine,.control,.cap{display:flex;align-items:center;justify-content:space-between}
+.pair{padding:4px;border-radius:24px;background:#e4eee8}
+.pair button{border-radius:22px;flex:1;min-height:35px;font-size:14px;color:#436459;font-weight:600}
+.pair button[aria-pressed=true]{background:var(--pine);color:white}
+#compare{border-radius:20px;background:#dcf2e7;padding:8px 15px;font-size:13px;color:#075749;gap:5px;min-height:36px}
+#compare[aria-pressed=true]{background:var(--pine);color:white}
+.rail{padding:15px 17px 9px;border:1px solid #d9e6de;background:white;border-radius:21px;user-select:none;min-width:0}
+.railTop{gap:10px}
+.tag{display:inline-grid;place-items:center;background:#e0f2e8;color:#13735c;width:24px;height:24px;font:700 13px 'Segoe UI';margin-right:9px;border-radius:50%;vertical-align:1px}
+.railTop small{color:#577369;font:400 13px 'Segoe UI','Microsoft YaHei',sans-serif;letter-spacing:0}
+.railLine{height:60px;gap:10px}
+.readout{flex:none;display:flex;gap:4px;align-items:baseline;width:80px;color:#517066;font:500 13px 'Segoe UI',sans-serif}
+.readout output{width:46px;text-align:right;color:#103f35;font:650 26px/1 'Segoe UI',sans-serif;font-variant-numeric:tabular-nums}
+.track{display:block;flex:1;min-width:0;width:100%;height:60px;overflow:visible;touch-action:none;cursor:ew-resize;outline-offset:-1px;border-radius:12px}
+.track:focus-visible{outline:2px solid #85bda8}
+.cap{padding:0 3px}
+.cap span{color:#60796e;font-size:13px}
+.guide{padding:13px 0}
+footer{gap:8px;flex-wrap:wrap}
 @media(max-width:800px){
- .work{display:flex;flex-direction:column;gap:10px}
- .choices{gap:5px}
- .setting{padding:8px 13px 9px;border-radius:16px}
- .setting label{font-size:14px;line-height:22px}
- .setting output{font-size:17px}
- .controls{display:flex;align-items:center;gap:15px}
- .slider{flex:1;min-width:0;height:36px;margin:0}
- .presets{width:53%;gap:4px}
- .presets button{min-height:33px;font-size:12px;border-radius:10px}
- .note{font-size:12px}.note button{min-height:26px}
- .bar p{font-size:13px}
- #stage{height:clamp(305px,41svh,430px)}
- .guide{padding:8px 0}
- footer{font-size:11px}
-}
-@media(max-width:490px){
- .bar{display:grid;grid-template-columns:1fr auto;gap:7px;margin:14px 0}
+ main{padding:15px 0;width:min(94%,540px)}
+ .work{display:flex;flex-direction:column;gap:12px}
+ #stage{height:clamp(284px,39svh,390px);min-height:0}
+ #tester{gap:7px}
+ .rail{padding:9px 13px 2px;border-radius:17px}
+ .railLine,.track{height:50px}
+ .railLine{gap:2px}
+ .railTop small{font-size:12px}
+ .cap span{font-size:12px}
+ .readout{width:68px;font-size:12px}
+ .readout output{width:38px;font-size:23px}
+ .bar{display:grid;grid-template-columns:1fr auto;gap:6px;margin:10px 0}
  .bar div{display:contents}
- .bar h1{font-size:clamp(17px,4.7vw,22px)}
- .bar p{grid-column:1/-1;grid-row:2;margin:0}
- nav button{padding:0 9px;min-height:36px;font-size:12px}
+ .bar h1{font-size:clamp(16px,4.65vw,22px)}
+ .bar p{grid-column:1/-1;grid-row:2;margin:0;font-size:12px}
+ nav button{padding:0 9px;min-height:35px;font-size:12px}
  nav{gap:4px}#run svg{display:none}
+ .pair button{min-height:31px;font-size:13px}
+ .guide{padding:6px 0}.guide span span{font-size:11px}
+ small{font-size:10px;letter-spacing:1.2px}
 }
-.tail b{display:block;margin-bottom:12px}
-@media(min-width:801px){
-.choices{gap:10px}
-.setting{padding:14px 17px}
-.slider{margin:2px 0}
-#stage{height:auto;min-height:clamp(438px,53svh,570px)}
-}
-@media(max-width:800px){
-.tail{display:flex;align-items:center;justify-content:space-between}
-.tail b{font-size:14px;margin:0}
-.tail .presets{width:64%}
-}
-@media(max-width:720px){
- main{padding:16px 0}
- #stage{height:clamp(294px,calc(100svh - 528px),414px)}
- .guide{padding:5px 0}
- .guide button{padding:7px 1px}
- .guide span span{font-size:11px;margin-top:2px}
- small{font-size:10px;letter-spacing:1px}
-}
+@media(max-width:365px){.bar h1{font-size:15px} .railTop small{font-size:11px}nav button{padding:0 6px}.tag{margin-right:5px}}
 header select{font:600 13px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;border-radius:20px;border:1px solid #c7ded3;color:#075e50;background:#f9fcfa;padding:7px 9px 7px 13px;cursor:pointer}
 header select:focus-visible{outline:2px solid #08866b;outline-offset:2px}
 @media(max-width:360px){header select{font-size:12px;padding:6px}.brand{font-size:16px}}
 </style></head>
 <body><main>
-<header><div class="brand"><svg width="31" height="31" viewBox="0 0 36 36"><circle fill="#056452" cx="18" cy="18" r="18"/><path d="M18 3Q20 16 32 18Q20 20 18 33Q16 20 4 18Q16 16 18 3" fill="#fff"/><circle cx="18" cy="18" r="3.4" fill="#056452"/></svg>Northstar</div><select aria-label="切换原型" onchange="location.href=this.value"><option value="01-press.html">01　按压</option><option value="02-dial.html">02　整盘回摆</option><option value="03-compression.html">03　受压方向</option><option value="04-pull.html">04　拉伸轮廓</option><option value="05-icon.html">05　图标跟随</option><option value="06-trail.html">06　转向拖尾</option><option value="index.html" selected>07　短弧转向</option></select></header>
-<div class="bar"><div><h1>短弧转向</h1><p>转动外圈试试短拖尾，拖动顶部把手看中心键回摆。</p></div>
+<header><div class="brand"><svg width="31" height="31" viewBox="0 0 36 36"><circle fill="#056452" cx="18" cy="18" r="18"/><path d="M18 3Q20 16 32 18Q20 20 18 33Q16 20 4 18Q16 16 18 3" fill="#fff"/><circle cx="18" cy="18" r="3.4" fill="#056452"/></svg>Northstar</div><select aria-label="切换原型" onchange="location.href=this.value"><option value="01-press.html">01　按压</option><option value="02-dial.html">02　整盘回摆</option><option value="03-compression.html">03　受压方向</option><option value="04-pull.html">04　拉伸轮廓</option><option value="05-icon.html">05　图标跟随</option><option value="06-trail.html">06　转向拖尾</option><option value="07-arc.html">07　短弧转向</option><option value="index.html" selected>08　刻度与速度条</option></select></header>
+<div class="bar"><div><h1>独立刻度与速度条</h1><p>拖动六点把手后急停，或对比三条速度条。地图版采用独立刻度和 C 款弹性边界。</p></div>
 <nav><button id="slow" aria-pressed="false">慢放 × 0.4</button><button id="run"><svg width="17" height="17" viewBox="0 0 20 20"><path id="play" d="M6 4L16 10L6 16Z" fill="currentColor"/></svg><span>连续演示</span></button></nav></div>
 <div class="work"><div id="stage">
 <div id="bearing"><svg width="19" height="19" viewBox="0 0 20 20"><path id="north" d="M10 2L17 18L10 14L3 18Z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8"/></svg><output>037°</output></div>
@@ -122,30 +106,26 @@ header select:focus-visible{outline:2px solid #08866b;outline-offset:2px}
 <button id="grip" aria-label="拖动摇杆" title="拖动整个摇杆"><svg viewBox="0 0 34 24" width="31" fill="currentColor"><circle cx="9" cy="8" r="2"/><circle cx="17" cy="8" r="2"/><circle cx="25" cy="8" r="2"/><circle cx="9" cy="16" r="2"/><circle cx="17" cy="16" r="2"/><circle cx="25" cy="16" r="2"/></svg></button>
 <svg id="dial" viewBox="-110 -110 220 220" aria-label="拖动中心键或沿外圈转向，空格按压，方向键转向" tabindex="0" role="group">
 <path id="base" fill="#fbfffc" stroke="#c1dace" stroke-width=".9"/>
-<g stroke-linecap="round" fill="none"><path id="minor" stroke="#90b9ab" stroke-width="2.2"/><path id="major" stroke="#126455" stroke-width="3.6"/></g>
+<g id="scaleRing" stroke-linecap="round" fill="none"><path id="minor" stroke="#90b9ab" stroke-width="2.2"/><path id="major" stroke="#126455" stroke-width="3.6"/></g>
 <path id="rim" fill="#056452"/>
 <path id="arrow" d="M-9 3L0 -5L9 3" stroke="white" fill="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <path id="face" fill="#056452"/>
 <g id="icon" fill="white"><rect x="-14" y="-15" width="10" height="30" rx="3"/><rect x="4" y="-15" width="10" height="30" rx="3"/></g>
 <circle id="spot" r="7.6" fill="#b8f9dc" fill-opacity=".6" stroke="#fff" stroke-width="1.35"/>
 </svg></div></div>
-<aside class="choices" aria-label="动效设置">
-<div class="setting tail"><b>绿弧拖尾</b><div id="tails" class="presets" role="group" aria-label="绿弧拖尾长度">
-<button>关</button><button>短</button><button>中</button><button>长</button></div></div>
-<div class="setting"><label for="drawGain">中心拖拽<output id="drawGainVal" for="drawGain">4×</output></label>
-<div class="controls"><input class="slider" id="drawGain" type="range" min="1" max="4" step=".1" value="4" aria-label="中心拖拽">
-<div class="presets"><button type="button" aria-label="中心拖拽 1 倍" data-gain="1">1×</button><button type="button" aria-label="中心拖拽 2 倍" data-gain="2">2×</button><button type="button" aria-label="中心拖拽 3 倍" data-gain="3">3×</button><button type="button" aria-label="中心拖拽 4 倍" data-gain="4">4×</button></div></div></div>
-<div class="setting"><label for="rideGain">整盘移动<output id="rideGainVal" for="rideGain">2×</output></label>
-<div class="controls"><input class="slider" id="rideGain" type="range" min="1" max="4" step=".1" value="2" aria-label="整盘移动">
-<div class="presets"><button type="button" aria-label="整盘移动 1 倍" data-gain="1">1×</button><button type="button" aria-label="整盘移动 2 倍" data-gain="2">2×</button><button type="button" aria-label="整盘移动 3 倍" data-gain="3">3×</button><button type="button" aria-label="整盘移动 4 倍" data-gain="4">4×</button></div></div></div>
-<div class="note"><span>倍数调节暂停图标位移</span><button id="defaults">恢复默认</button></div>
+<aside id="tester">
+<div class="pair" role="group" aria-label="切换整盘动效"><button aria-pressed="false">原版 · 刻度随盘</button><button aria-pressed="true">新版 · 刻度独立</button></div>
+<section class="rail"><div class="railTop"><b><span class="tag">A</span>短尾滑块</b><small>快速换向，观察白线与滑块</small></div><div class="railLine"><div class="readout"><output>2.5</output>m/s</div><svg class="track" role="slider" tabindex="0" aria-label="短尾滑块速度" aria-valuemin="0.5" aria-valuemax="5" aria-valuenow="2.5"></svg></div></section>
+<section class="rail"><div class="railTop"><b><span class="tag">B</span>刻度吸附</b><small>慢慢推，看刻度逐个抬起</small></div><div class="railLine"><div class="readout"><output>2.5</output>m/s</div><svg class="track" role="slider" tabindex="0" aria-label="刻度吸附速度" aria-valuemin="0.5" aria-valuemax="5" aria-valuenow="2.5"></svg></div></section>
+<section class="rail"><div class="railTop"><b><span class="tag">C</span>弹性边界</b><small>拖过两端，再松手</small></div><div class="railLine"><div class="readout"><output>2.5</output>m/s</div><svg class="track" role="slider" tabindex="0" aria-label="弹性边界速度" aria-valuemin="0.5" aria-valuemax="5" aria-valuenow="2.5"></svg></div></section>
+<div class="cap"><span>0.5 – 5.0 m/s　每档 0.5</span><button id="compare" aria-pressed="false">同时演示三条</button></div>
 </aside></div>
 <div class="guide">
 <button data-demo="center"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20C7 13 19 6 25 7A13 13 0 0 1 25 33C19 34 7 27 7 20Z"/><path d="M15 20H29M24 15L29 20L24 25"/></svg><span><b>中心拖拽</b><span>试试反向拖拽</span></span></button>
 <button data-demo="ring"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor"><circle cx="20" cy="20" r="15" stroke-width="2" stroke-dasharray="2 4"/><path d="M13 7 A15 15 0 0 1 33 12" stroke-width="7" stroke-linecap="round"/><circle cx="20" cy="20" r="6.5" fill="currentColor"/></svg><span><b>外圈转向</b><span>顺转、反转、急停</span></span></button>
-<button data-demo="move"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M4 14H10M1 20H7M4 26H10"/><path d="M13 20C13 11 19 6 26 7C34 9 38 15 36 22S31 34 22 33Q12 31 13 20Z"/><path d="M20 20L24 17L28 20"/></svg><span><b>整盘急停</b><span>中心键轻微回摆</span></span></button>
+<button data-demo="move"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M4 14H10M1 20H7M4 26H10"/><path d="M13 20C13 11 19 6 26 7C34 9 38 15 36 22S31 34 22 33Q12 31 13 20Z"/><path d="M20 20L24 17L28 20"/></svg><span><b>整盘急停</b><span>看刻度整体回摆</span></span></button>
 </div>
-<footer><span>点击上方动作回放 · 白点指示触摸方向</span><a href="06-trail.html">对比上一版</a></footer>
+<footer><span>短拖尾　中心 4×　整盘 2×</span><span>交互参考　<a href="https://buildui.com/recipes/elastic-slider" target="_blank" rel="noopener">Build UI</a>　<a href="https://github.com/loucadufault/MagneticSlider" target="_blank" rel="noopener">MagneticSlider</a>　<a href="https://tentui.com/components/precision-scrub" target="_blank" rel="noopener">TentUI</a></span></footer>
 </main>
 <script>
 const $=s=>document.querySelector(s),stage=$('#stage'),dial=$('#dial'),pad=$('#pad'),grip=$('#grip')
@@ -161,7 +141,7 @@ function integrate(s,f,z,t){
 }
 let pos={x:0,y:0},home,limit,angle=37*rad,mode='',pointer=null,grab,rate=1,raf=0,last=0,demo=null
 function layout(){
- const w=stage.clientWidth,h=stage.clientHeight,size=Math.min(318,w*.665,h*.65)
+ const w=stage.clientWidth,h=stage.clientHeight,size=Math.min(289,w*.655,h*.62)
  pad.style.width=size+'px'
  limit={x:w-size-10,y:h-size-58}
  home={x:(w-size)/2,y:(h-size-48)/2+3}
@@ -176,8 +156,8 @@ let drawGain=4,rideGain=2,tailLevel=1
 // The head follows the touch. A second spring carries the tail.
 // The hub has its own suspension when the entire control moves.
 const trailX=spring(),trailY=spring(),hubX=spring(),hubY=spring()
-const glyphX=spring(),glyphY=spring()
-springs.push(trailX,trailY,hubX,hubY,glyphX,glyphY)
+const glyphX=spring(),glyphY=spring(),tx=spring(),ty=spring()
+springs.push(trailX,trailY,hubX,hubY,glyphX,glyphY,tx,ty)
 let gripX=0,gripY=0,rimClearance=68
 function center(){
  const press=clamp(p.x,-.24,1.02)
@@ -232,9 +212,14 @@ function center(){
  const iy=direct*dragY+common*cy+swing*glyphY.x
  attr('icon','transform','translate('+xy(ix,iy)+') scale('+(1-.19*press)+')')
 }
-function wave(a){
+function oldWave(a){
  return 11.6*Math.tanh((wx.x*(.6*sin(a)+.5*sin(3*a)-.28*cos(2*a))+
         wy.x*(-.6*cos(a)-.5*cos(3*a)-.28*sin(2*a)))/11.6)
+}
+function wave(a){
+ if(!detached)return oldWave(a)
+ // Light oval flex. The paint and the tick ring have separate motion.
+ return 1.95*Math.tanh((wx.x*cos(2*a)+wy.x*sin(2*a))*.065)+.38*Math.tanh(oldWave(a)/8)
 }
 const polar=(a,r)=>xy(sin(a)*r,-cos(a)*r)
 function plate(){
@@ -243,10 +228,13 @@ function plate(){
   const a=tau*i/192,w=wave(a)
   bg+=(i?'L':'M')+polar(a,106+w)
   if(i%4===0){
-   const major=i%48===0,b=91+.60*w
+   const major=i%48===0,b=91+(detached?0:.60*w)
    ticks[+major]+='M'+polar(a,b)+'L'+polar(a,b-(major?16:i%16===0?10:5))
   }
  }
+ const dist=hypot(tx.x,ty.x)
+ const swing=detached?6.8*Math.tanh(dist/8)/Math.max(.0001,dist):0
+ attr('scaleRing','transform','translate('+xy(tx.x*swing,ty.x*swing)+')')
  attr('base','d',bg+'Z');attr('minor','d',ticks[0]);attr('major','d',ticks[1])
 }
 // Separate springs keep the arrow on the finger's bearing while the trailing end stretches.
@@ -298,6 +286,9 @@ function move(x,y){
  for(const key of ['x','y']){
   const d=(pos[key]-prev[key])*scale
   const s=key==='x'?wx:wy,mark=key==='x'?ax:ay
+  const tick=key==='x'?tx:ty
+  tick.x=clamp(tick.x-.065*d,-9,9)
+  tick.v=clamp(tick.v-2.8*d,-126,126)
   const hub=key==='x'?hubX:hubY
   const gl=key==='x'?glyphX:glyphY
   gl.x=clamp(gl.x-.1*d,-11,11)
@@ -314,6 +305,7 @@ function move(x,y){
 function coast(){
  if(inertia.time<0)return
  // Carry the disc through the stop, then let it overshoot and settle.
+ tx.v=.32*tx.v+.61*inertia.x;ty.v=.32*ty.v+.61*inertia.y
  glyphX.v=.39*glyphX.v+.63*inertia.x
  glyphY.v=.39*glyphY.v+.63*inertia.y
  hubX.v=.36*hubX.v+.68*inertia.x
@@ -383,32 +375,13 @@ dial.onkeydown=ev=>{
 }
 dial.onkeyup=dial.onblur=()=>{if(!demo&&pointer===null)release()}
 grip.onclick=ev=>{if(ev.detail===0)show('move')}
-function tune(id,value,play=false){
- const input=$('#'+id)
- input.value=value
- const v=Number(input.value)
- if(id==='drawGain')drawGain=v;else rideGain=v
- input.style.setProperty('--pos',(v-1)*100/3+'%')
- $('#'+id+'Val').textContent=v.toFixed(1)+'×'
- input.setAttribute('aria-valuetext',v.toFixed(1)+' 倍')
- input.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.gain===v)))
- if(play)show(id==='drawGain'?'center':'move')
-}
-for(const id of ['drawGain','rideGain']){
- const slider=$('#'+id)
- tune(id,slider.value)
- slider.oninput=()=>tune(id,slider.value)
- slider.onchange=()=>tune(id,slider.value,true)
- slider.parentElement.querySelectorAll('button').forEach(b=>b.onclick=()=>tune(id,b.dataset.gain,true))
-}
-const lengths=[...document.querySelectorAll('#tails button')]
-function chooseTail(value){
- tailLevel=value
- lengths.forEach((el,i)=>el.setAttribute('aria-pressed',String(i===value)))
-}
-chooseTail(tailLevel)
-lengths.forEach((el,i)=>el.onclick=()=>{chooseTail(i);show('ring')})
-$('#defaults').onclick=()=>{tune('drawGain',4);tune('rideGain',2);chooseTail(1);reset()}
+let detached=true
+const modes=[...document.querySelectorAll('.pair button')]
+modes.forEach((b,i)=>b.onclick=()=>{
+ detached=i===1
+ modes.forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)))
+ show('move')
+})
 const guide=[...document.querySelectorAll('[data-demo]')]
 function select(name){guide.forEach(el=>el.classList.toggle('active',el.dataset.demo===name))}
 function stopDemo(){
@@ -420,7 +393,7 @@ function show(name){
  if(pointer!==null)return
  if(demo?.phase==='move')place(demo.x,demo.y)
  stopDemo();release()
- for(const s of [hold,ccw,cw,p,dx,dy,trailX,trailY,hubX,hubY,wx,wy,ax,ay,glyphX,glyphY])s.x=s.to=s.v=0
+ for(const s of [hold,ccw,cw,p,dx,dy,trailX,trailY,hubX,hubY,wx,wy,ax,ay,glyphX,glyphY,tx,ty])s.x=s.to=s.v=0
  demo={time:0,which:name,initial:angle,phase:'',x:pos.x,y:pos.y}
  $('#run span').textContent='停止演示';attr('play','d','M5 5H15V15H5Z');start()
 }
@@ -477,6 +450,7 @@ function tick(now){
    trailX.to=dx.x;trailY.to=dy.x
    for(const s of [trailX,trailY])integrate(s,16,.58,h)
    for(const s of [hubX,hubY])integrate(s,12.4,.245,h)
+   for(const s of [tx,ty])integrate(s,13.7,.33,h)
    for(const s of [glyphX,glyphY])integrate(s,11.6,.264,h)
    integrate(hold,hold.to?32:23,.84,h)
    for(const tail of [ccw,cw])integrate(tail,19,.82,h)
@@ -495,9 +469,174 @@ function reset(){
  for(const s of springs)s.x=s.to=s.v=0
  layout();frame()
 }
-$('#reset').onclick=reset
+$('#reset').onclick=()=>{reset();resetTracks()}
 window.addEventListener('blur',()=>{stopDemo();release()})
 window.addEventListener('resize',reset)
 new ResizeObserver(entries=>{if(!pointer&&!demo)layout()}).observe(stage)
+
+// Values use ten detents. The moving visual can travel between them, but
+// the reported value is always a legal speed, even beyond the endpoints.
+let playTime=null,railFrame=0,railTime=0
+const compare=$('#compare')
+function setPlay(on){
+ playTime=on?0:null
+ compare.setAttribute('aria-pressed',String(on))
+ compare.textContent=on?'停止演示':'同时演示三条'
+ if(!on)rails.forEach(s=>{if(s.id===null)drop(s)})
+ kick()
+}
+function kick(){
+ if(railFrame)return
+ railTime=performance.now()
+ railFrame=requestAnimationFrame(updateTracks)
+}
+function setRail(s,u,press){
+ u=clamp(u,-.6,1.6)
+ const pos=clamp(u,0,1)
+ s.down.to=+press
+ s.over.to=press?12*Math.tanh((u-pos)*8):0
+ const key=Math.round(9*pos)
+ if(key!==s.step){
+  s.step=key
+  const val=((key+1)/2).toFixed(1)
+  s.out.textContent=val
+  s.svg.setAttribute('aria-valuenow',val)
+  s.svg.setAttribute('aria-valuetext',val+' 米每秒')
+ }
+ s.x.to=press&&s.kind!==1?pos:key/9
+ if(press&&s.kind===0){s.x.x=pos;s.x.v=0}
+}
+function drop(s){
+ s.down.to=0;s.over.to=0;s.x.to=s.step/9
+}
+function createTrack(svg,kind){
+ const s={svg,kind,out:svg.parentElement.querySelector('output'),id:null,step:4,x:spring(),lag:spring(),down:spring(),over:spring()}
+ s.x.x=s.x.to=s.lag.x=s.lag.to=4/9
+ function el(type,atts){
+  const n=document.createElementNS('http://www.w3.org/2000/svg',type)
+  for(const [k,v] of Object.entries(atts))n.setAttribute(k,v)
+  svg.appendChild(n)
+  return n
+ }
+ const ink='#075b4b',mint='#65caa6',sky='#e0eee7'
+ const bar=fill=>el('rect',{fill})
+ const disk=fill=>el('circle',{fill})
+ const background=bar(sky),fill=bar(kind===2?ink:mint)
+ const marks=Array.from({length:10},()=>bar(ink))
+ const thumb=kind===1?disk(ink):bar(ink),notch=kind===1?disk('#fff'):bar('#fff')
+ function rect(n,x,y,w,h,r=h/2){
+  n.setAttribute('x',x);n.setAttribute('y',y-h/2);n.setAttribute('width',Math.max(0,w));n.setAttribute('height',h);n.setAttribute('rx',Math.min(w/2,r))
+ }
+ function circle(n,x,y,r){
+  n.setAttribute('cx',x);n.setAttribute('cy',y);n.setAttribute('r',r)
+ }
+ s.draw=()=>{
+  const w=svg.clientWidth,h=svg.clientHeight
+  const cy=h/2,lo=18,hi=w-18,len=hi-lo
+  const p=clamp(s.down.x,-.16,1.05),f=clamp(s.x.x,0,1)
+  let l=lo,r=hi,x=lo+len*f
+  const trail=clamp((s.lag.x-f)*len,-14,14)
+  if(kind===0){
+   rect(background,lo,cy,len,12-1.6*p)
+   rect(fill,lo,cy,x-lo,12-1.6*p)
+   marks.forEach((n,i)=>{
+    rect(n,lo+len*i/9-1.35,cy,2.7,2.7)
+    n.setAttribute('opacity',.22+.1*p)
+   })
+   const tail=trail*(.32+.52*p)
+   rect(thumb,x-8+Math.min(0,tail),cy,16+Math.abs(tail),30+8*p,8)
+   rect(notch,x-1.6,cy,3.2,12-2*p)
+  }else if(kind===1){
+   rect(background,lo,cy+1,len,4)
+   rect(fill,lo,cy+1,x-lo,4)
+   marks.forEach((n,i)=>{
+    const a=lo+len*i/9
+    const d=(a-x)/len*9
+    const accent=Math.exp(-d*d/2.5)
+    n.setAttribute('fill',a<=x?'#379f7e':'#9bbfb0')
+    const ht=(i%3===0?16:10)+p*accent*15
+    rect(n,a-1.5,cy+6-ht/2,3,ht)
+   })
+   circle(thumb,x,cy+1-3*p,11.5+2*p)
+   circle(notch,x,cy+1-3*p,4.2-.9*p)
+  }else{
+   const overflow=s.over.x
+   l+=Math.min(0,overflow);r+=Math.max(0,overflow)
+   const hh=24+5*p-Math.abs(overflow)*.38
+   const dx=hh/2
+   x=l+dx+(r-l-hh)*f
+   rect(background,l,cy,r-l,hh)
+   rect(fill,l,cy,x-l+dx,hh)
+   marks.forEach((n,i)=>{
+    const a=l+dx+(r-l-hh)*i/9
+    n.setAttribute('fill',a<=x?'#8ce4c6':'#90b8aa')
+    rect(n,a-1.4,cy,2.8,2.8)
+   })
+   rect(thumb,x-dx,cy,hh,hh)
+   rect(notch,x-2,cy,4,12+2*p)
+  }
+ }
+ function seek(e){
+  const b=svg.getBoundingClientRect(),edge=kind===2?31:18
+  setRail(s,(e.clientX-b.left-edge)/(b.width-edge*2),true)
+  kick()
+ }
+ svg.onpointerdown=e=>{
+  if(e.button!==0||s.id!==null)return
+  if(playTime!==null)setPlay(false)
+  svg.setPointerCapture(e.pointerId);s.id=e.pointerId;seek(e)
+ }
+ svg.onpointermove=e=>{if(e.pointerId===s.id)seek(e)}
+ svg.onpointerup=e=>{if(e.pointerId===s.id){seek(e);s.id=null;drop(s);kick()}}
+ svg.onpointercancel=svg.onlostpointercapture=e=>{if(e.pointerId===s.id){s.id=null;drop(s);kick()}}
+ svg.onkeydown=e=>{
+  const key={ArrowRight:1,ArrowUp:1,ArrowDown:-1,ArrowLeft:-1,Home:-9,End:9}[e.key]
+  if(!key)return
+  e.preventDefault();setPlay(false);setRail(s,clamp(s.step+key,0,9)/9,false);s.down.to=1;kick()
+ }
+ svg.onkeyup=svg.onblur=()=>{if(s.id===null&&playTime===null){drop(s);kick()}}
+ new ResizeObserver(s.draw).observe(svg)
+ s.draw()
+ return s
+}
+const rails=[...document.querySelectorAll('.track')].map(createTrack)
+function resetTracks(){
+ setPlay(false)
+ for(const s of rails){
+  setRail(s,4/9,false)
+  s.lag.to=s.x.to
+  for(const u of [s.down,s.over,s.lag,s.x]){u.x=u.to;u.v=0}
+  s.draw()
+ }
+}
+function updateTracks(now){
+ railFrame=0
+ const dt=Math.min(.05,(now-railTime)/1000)*rate;railTime=now
+ if(playTime!==null){
+  playTime+=dt
+  const t=playTime
+  const ramp=(a,b)=>.5-.5*cos(Math.PI*clamp((t-a)/(b-a),0,1))
+  const f=4/9+.40*ramp(.15,.85)-.69*ramp(.9,1.42)+1.04*ramp(1.8,3.02)-1.36*ramp(3.55,4.63)
+  rails.forEach(s=>setRail(s,f,true))
+  if(t>4.92)setPlay(false)
+ }
+ let active=false
+ for(const s of rails){
+  for(let i=0;i<dt;i+=.004){
+   const h=Math.min(.004,dt-i)
+   integrate(s.down,27,s.down.to?.82:.56,h)
+   integrate(s.over,24,.68,h)
+   integrate(s.x,s.kind===1?38:s.down.to?68:32,s.kind===1?.73:.87,h)
+   s.lag.to=s.x.x
+   integrate(s.lag,23,.68,h)
+  }
+  s.draw()
+  if([s.x,s.down,s.lag,s.over].some(v=>Math.abs(v.x-v.to)+Math.abs(v.v)>.00015))active=true
+ }
+ if(active||playTime!==null)kick()
+}
+compare.onclick=()=>setPlay(playTime===null)
+window.addEventListener('blur',()=>{setPlay(false);rails.forEach(s=>{s.id=null;drop(s)})})
+
 reset()
 </script></body></html>
