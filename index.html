@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Northstar · 短弧转向</title>
+<style>
+*{box-sizing:border-box}
+:root{color:#103f35;--pine:#056452;--muted:#527268;--line:#ccded4;font-family:"Segoe UI","Microsoft YaHei",sans-serif;background:#f8faf7}
+body{margin:0}main{width:min(1000px,92%);margin:auto;padding:clamp(16px,5vh,48px) 0}
+header,.bar,nav,button,.brand,footer{display:flex;align-items:center}
+header,.bar,footer{justify-content:space-between;gap:12px}
+header{padding-bottom:18px;border-bottom:1px solid var(--line)}
+.brand{gap:10px;font-size:21px;font-weight:650;letter-spacing:-.7px}
+small{font:650 11px/1.5 "Segoe UI",sans-serif;letter-spacing:1.8px;color:#588073}
+.bar{margin:26px 0 18px;flex-wrap:wrap}
+h1{font-size:clamp(24px,3vw,31px);margin:0;font-weight:650;letter-spacing:-.5px}
+p{font-size:14px;line-height:1.58;margin:6px 0 0;color:var(--muted)}
+nav{gap:8px}
+button{background:none;cursor:pointer;justify-content:center;color:inherit;border:0;font:inherit;padding:0;-webkit-tap-highlight-color:transparent}
+button:focus-visible,svg:focus-visible{outline:2px solid #098367;outline-offset:3px}
+nav button,#reset{font-size:14px;font-weight:600;border-radius:32px;min-height:42px;padding:0 17px;gap:6px;border:1px solid #b9cec3}
+#run{background:var(--pine);color:white;border-color:var(--pine)}
+#slow[aria-pressed=true]{background:#d3f2e6;border-color:#9bd3c1}
+#stage{position:relative;border:1px solid #d3e4da;border-radius:26px;background-color:#eaf3ec;background-image:radial-gradient(#c5dacf 1px,transparent 1.15px);background-size:21px 21px;height:clamp(405px,53vh,600px);user-select:none}
+#pad{position:absolute;top:0;left:0;will-change:transform;display:grid;justify-items:center;gap:8px;touch-action:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#grip{width:82px;height:40px;cursor:grab;touch-action:none;border-radius:24px;background:#fdfffd;border:1px solid #c0dacc;color:#126353}
+#grip:active{cursor:grabbing;background:#d4eee0}
+#dial:not(:focus-visible){outline:none}#dial{width:100%;height:auto;cursor:pointer;display:block;overflow:visible;touch-action:none;border-radius:50%}
+#pad svg *{pointer-events:none}
+#pad:active #dial{cursor:grabbing}
+#bearing{position:absolute;top:18px;left:20px;display:flex;align-items:center;gap:7px;font:600 17px "Segoe UI",sans-serif;font-variant-numeric:tabular-nums;color:#346e60}
+#reset{position:absolute;right:14px;top:12px;background:#f8fcf9;min-height:36px;padding:0 13px;color:#41665c;font-size:13px}
+.guide{display:grid;grid-template-columns:repeat(3,1fr);padding:22px 0;gap:16px}
+.guide button{justify-content:flex-start;text-align:left;gap:13px;padding:10px;border-radius:14px}
+.guide button:is(:hover,.active){background:#e3f1e9}
+.guide svg{flex:none;width:36px;height:36px;color:var(--pine)}
+b{font-size:16px;font-weight:600}
+.guide span span{display:block;font-size:13px;color:var(--muted);margin-top:5px}
+footer{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+a{color:var(--pine);text-underline-offset:4px}
+@media(max-width:720px){
+ header{padding-bottom:12px}.brand{font-size:18px}.bar{margin:16px 0;gap:12px}nav button{min-height:38px}
+ .guide{gap:3px;padding:12px 0}.guide button{flex-direction:column;text-align:center;gap:4px;padding:8px 2px}
+ .guide svg{width:28px;height:28px}.guide span span{font-size:12px;line-height:1.45}b{font-size:14px}
+ #stage{height:clamp(365px,48svh,480px)}#bearing{left:12px;top:16px;font-size:15px}#reset{top:9px;right:9px}
+}
+
+.work{display:grid;grid-template-columns:1fr 304px;gap:24px;align-items:stretch}
+.choices{display:flex;flex-direction:column;justify-content:center;gap:16px}
+.setting{border:1px solid var(--line);background:#ffffff;border-radius:21px;padding:18px 18px 16px}
+.setting label,.note,.presets{display:flex;justify-content:space-between;align-items:center}
+.setting label{font-size:16px;font-weight:600;line-height:28px}
+.setting output{color:var(--pine);font:650 22px/1.2 'Segoe UI',sans-serif;font-variant-numeric:tabular-nums}
+.slider{width:100%;height:38px;cursor:pointer;border:0;appearance:none;-webkit-appearance:none;margin:5px 0;display:block;touch-action:none;background:linear-gradient(to right,#138669 var(--pos),#e1ede6 var(--pos)) center/100% 6px no-repeat}
+.slider::-webkit-slider-thumb{width:20px;height:20px;appearance:none;background:#076651;border:3px solid #fff;border-radius:50%;outline:1px solid #96c9b9}
+.slider::-moz-range-thumb{width:16px;height:16px;background:#076651;border:3px solid #fff;border-radius:50%;outline:1px solid #96c9b9}
+.presets{gap:6px}
+.presets button{font-size:14px;font-weight:600;flex:1;color:#396559;background:#eff5f0;min-height:36px;border-radius:12px}
+.presets button:hover{background:#daeae1}
+.presets button[aria-pressed=true]{background:var(--pine);color:white}
+.note{font-size:13px;color:var(--muted);padding:0 5px}
+.note button{color:#056452;min-height:30px;text-decoration:underline;text-underline-offset:4px}
+#stage{height:clamp(408px,53svh,570px)}
+#spot{pointer-events:none;display:none}
+.guide{padding:15px 0}
+#grip{position:relative;z-index:1}
+@media(max-width:800px){
+ .work{display:flex;flex-direction:column;gap:10px}
+ .choices{gap:5px}
+ .setting{padding:8px 13px 9px;border-radius:16px}
+ .setting label{font-size:14px;line-height:22px}
+ .setting output{font-size:17px}
+ .controls{display:flex;align-items:center;gap:15px}
+ .slider{flex:1;min-width:0;height:36px;margin:0}
+ .presets{width:53%;gap:4px}
+ .presets button{min-height:33px;font-size:12px;border-radius:10px}
+ .note{font-size:12px}.note button{min-height:26px}
+ .bar p{font-size:13px}
+ #stage{height:clamp(305px,41svh,430px)}
+ .guide{padding:8px 0}
+ footer{font-size:11px}
+}
+@media(max-width:490px){
+ .bar{display:grid;grid-template-columns:1fr auto;gap:7px;margin:14px 0}
+ .bar div{display:contents}
+ .bar h1{font-size:clamp(17px,4.7vw,22px)}
+ .bar p{grid-column:1/-1;grid-row:2;margin:0}
+ nav button{padding:0 9px;min-height:36px;font-size:12px}
+ nav{gap:4px}#run svg{display:none}
+}
+.tail b{display:block;margin-bottom:12px}
+@media(min-width:801px){
+.choices{gap:10px}
+.setting{padding:14px 17px}
+.slider{margin:2px 0}
+#stage{height:auto;min-height:clamp(438px,53svh,570px)}
+}
+@media(max-width:800px){
+.tail{display:flex;align-items:center;justify-content:space-between}
+.tail b{font-size:14px;margin:0}
+.tail .presets{width:64%}
+}
+@media(max-width:720px){
+ main{padding:16px 0}
+ #stage{height:clamp(294px,calc(100svh - 528px),414px)}
+ .guide{padding:5px 0}
+ .guide button{padding:7px 1px}
+ .guide span span{font-size:11px;margin-top:2px}
+ small{font-size:10px;letter-spacing:1px}
+}
+header select{font:600 13px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;border-radius:20px;border:1px solid #c7ded3;color:#075e50;background:#f9fcfa;padding:7px 9px 7px 13px;cursor:pointer}
+header select:focus-visible{outline:2px solid #08866b;outline-offset:2px}
+@media(max-width:360px){header select{font-size:12px;padding:6px}.brand{font-size:16px}}
+</style></head>
+<body><main>
+<header><div class="brand"><svg width="31" height="31" viewBox="0 0 36 36"><circle fill="#056452" cx="18" cy="18" r="18"/><path d="M18 3Q20 16 32 18Q20 20 18 33Q16 20 4 18Q16 16 18 3" fill="#fff"/><circle cx="18" cy="18" r="3.4" fill="#056452"/></svg>Northstar</div><select aria-label="切换原型" onchange="location.href=this.value"><option value="01-press.html">01　按压</option><option value="02-dial.html">02　整盘回摆</option><option value="03-compression.html">03　受压方向</option><option value="04-pull.html">04　拉伸轮廓</option><option value="05-icon.html">05　图标跟随</option><option value="06-trail.html">06　转向拖尾</option><option value="index.html" selected>07　短弧转向</option></select></header>
+<div class="bar"><div><h1>短弧转向</h1><p>转动外圈试试短拖尾，拖动顶部把手看中心键回摆。</p></div>
+<nav><button id="slow" aria-pressed="false">慢放 × 0.4</button><button id="run"><svg width="17" height="17" viewBox="0 0 20 20"><path id="play" d="M6 4L16 10L6 16Z" fill="currentColor"/></svg><span>连续演示</span></button></nav></div>
+<div class="work"><div id="stage">
+<div id="bearing"><svg width="19" height="19" viewBox="0 0 20 20"><path id="north" d="M10 2L17 18L10 14L3 18Z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8"/></svg><output>037°</output></div>
+<button id="reset">回正</button>
+<div id="pad">
+<button id="grip" aria-label="拖动摇杆" title="拖动整个摇杆"><svg viewBox="0 0 34 24" width="31" fill="currentColor"><circle cx="9" cy="8" r="2"/><circle cx="17" cy="8" r="2"/><circle cx="25" cy="8" r="2"/><circle cx="9" cy="16" r="2"/><circle cx="17" cy="16" r="2"/><circle cx="25" cy="16" r="2"/></svg></button>
+<svg id="dial" viewBox="-110 -110 220 220" aria-label="拖动中心键或沿外圈转向，空格按压，方向键转向" tabindex="0" role="group">
+<path id="base" fill="#fbfffc" stroke="#c1dace" stroke-width=".9"/>
+<g stroke-linecap="round" fill="none"><path id="minor" stroke="#90b9ab" stroke-width="2.2"/><path id="major" stroke="#126455" stroke-width="3.6"/></g>
+<path id="rim" fill="#056452"/>
+<path id="arrow" d="M-9 3L0 -5L9 3" stroke="white" fill="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path id="face" fill="#056452"/>
+<g id="icon" fill="white"><rect x="-14" y="-15" width="10" height="30" rx="3"/><rect x="4" y="-15" width="10" height="30" rx="3"/></g>
+<circle id="spot" r="7.6" fill="#b8f9dc" fill-opacity=".6" stroke="#fff" stroke-width="1.35"/>
+</svg></div></div>
+<aside class="choices" aria-label="动效设置">
+<div class="setting tail"><b>绿弧拖尾</b><div id="tails" class="presets" role="group" aria-label="绿弧拖尾长度">
+<button>关</button><button>短</button><button>中</button><button>长</button></div></div>
+<div class="setting"><label for="drawGain">中心拖拽<output id="drawGainVal" for="drawGain">4×</output></label>
+<div class="controls"><input class="slider" id="drawGain" type="range" min="1" max="4" step=".1" value="4" aria-label="中心拖拽">
+<div class="presets"><button type="button" aria-label="中心拖拽 1 倍" data-gain="1">1×</button><button type="button" aria-label="中心拖拽 2 倍" data-gain="2">2×</button><button type="button" aria-label="中心拖拽 3 倍" data-gain="3">3×</button><button type="button" aria-label="中心拖拽 4 倍" data-gain="4">4×</button></div></div></div>
+<div class="setting"><label for="rideGain">整盘移动<output id="rideGainVal" for="rideGain">2×</output></label>
+<div class="controls"><input class="slider" id="rideGain" type="range" min="1" max="4" step=".1" value="2" aria-label="整盘移动">
+<div class="presets"><button type="button" aria-label="整盘移动 1 倍" data-gain="1">1×</button><button type="button" aria-label="整盘移动 2 倍" data-gain="2">2×</button><button type="button" aria-label="整盘移动 3 倍" data-gain="3">3×</button><button type="button" aria-label="整盘移动 4 倍" data-gain="4">4×</button></div></div></div>
+<div class="note"><span>倍数调节暂停图标位移</span><button id="defaults">恢复默认</button></div>
+</aside></div>
+<div class="guide">
+<button data-demo="center"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20C7 13 19 6 25 7A13 13 0 0 1 25 33C19 34 7 27 7 20Z"/><path d="M15 20H29M24 15L29 20L24 25"/></svg><span><b>中心拖拽</b><span>试试反向拖拽</span></span></button>
+<button data-demo="ring"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor"><circle cx="20" cy="20" r="15" stroke-width="2" stroke-dasharray="2 4"/><path d="M13 7 A15 15 0 0 1 33 12" stroke-width="7" stroke-linecap="round"/><circle cx="20" cy="20" r="6.5" fill="currentColor"/></svg><span><b>外圈转向</b><span>顺转、反转、急停</span></span></button>
+<button data-demo="move"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M4 14H10M1 20H7M4 26H10"/><path d="M13 20C13 11 19 6 26 7C34 9 38 15 36 22S31 34 22 33Q12 31 13 20Z"/><path d="M20 20L24 17L28 20"/></svg><span><b>整盘急停</b><span>中心键轻微回摆</span></span></button>
+</div>
+<footer><span>点击上方动作回放 · 白点指示触摸方向</span><a href="06-trail.html">对比上一版</a></footer>
+</main>
+<script>
+const $=s=>document.querySelector(s),stage=$('#stage'),dial=$('#dial'),pad=$('#pad'),grip=$('#grip')
+const tau=2*Math.PI,rad=Math.PI/180,clamp=(x,a,b)=>Math.min(b,Math.max(a,x))
+const {sin,cos,hypot}=Math,num=x=>x.toFixed(3),xy=(x,y)=>num(x)+' '+num(y)
+const attr=(id,name,v)=>$('#'+id).setAttribute(name,v)
+const spring=()=>({x:0,v:0,to:0})
+const p=spring(),dx=spring(),dy=spring(),hold=spring(),ccw=spring(),cw=spring(),wx=spring(),wy=spring(),ax=spring(),ay=spring()
+const springs=[p,dx,dy,hold,ccw,cw,wx,wy,ax,ay]
+function integrate(s,f,z,t){
+ s.v+=((s.to-s.x)*f*f-2*z*f*s.v)*t;s.x+=s.v*t
+ if(Math.abs(s.to-s.x)+Math.abs(s.v)<.00015){s.x=s.to;s.v=0}
+}
+let pos={x:0,y:0},home,limit,angle=37*rad,mode='',pointer=null,grab,rate=1,raf=0,last=0,demo=null
+function layout(){
+ const w=stage.clientWidth,h=stage.clientHeight,size=Math.min(318,w*.665,h*.65)
+ pad.style.width=size+'px'
+ limit={x:w-size-10,y:h-size-58}
+ home={x:(w-size)/2,y:(h-size-48)/2+3}
+ place(home.x,home.y)
+}
+function place(x,y){
+ pos={x:clamp(x,10,limit.x),y:clamp(y,8,limit.y)}
+ pad.style.transform='translate('+pos.x+'px,'+pos.y+'px)'
+}
+const spot=$('#spot')
+let drawGain=4,rideGain=2,tailLevel=1
+// The head follows the touch. A second spring carries the tail.
+// The hub has its own suspension when the entire control moves.
+const trailX=spring(),trailY=spring(),hubX=spring(),hubY=spring()
+const glyphX=spring(),glyphY=spring()
+springs.push(trailX,trailY,hubX,hubY,glyphX,glyphY)
+let gripX=0,gripY=0,rimClearance=68
+function center(){
+ const press=clamp(p.x,-.24,1.02)
+ const diff=hypot(dx.x-trailX.x,dy.x-trailY.x)
+ const len=hypot(dx.x,dy.x)
+ const drag=Math.tanh(1.6*len)
+ const dragX=dx.x/Math.max(len,.00001),dragY=dy.x/Math.max(len,.00001)
+ const lag=hypot(hubX.x,hubY.x)
+ const ride=Math.tanh(lag/7)*(1-drag)
+ const cx=hubX.x/Math.max(lag,.00001),cy=hubY.x/Math.max(lag,.00001)
+ const bearing=Math.atan2(drag*dragY+ride*cy,drag*dragX+ride*cx)
+ const r=52+3.35*press
+ const pull=drag*(.55+.45*clamp(press,0,1))
+ const quick=Math.tanh(diff*1.8)
+ const length=(4.3+2.3*quick)*pull,narrowing=(6.4+2*quick)*pull
+ const lead=(4.4-1.8*quick)*drag,crown=drag*.93
+ // During a whole-disc move the hub only translates and flexes into a
+ // near-circle. The three-lobed wave belongs exclusively to the white rim.
+ const slack=Math.max(0,rimClearance-r-2)
+ const fit=Math.min(1,slack/Math.max(.001,lead+length+ride*6.7))
+ const x=(lead*dragX+ride*cx*6.1)*fit,y=(lead*dragY+ride*cy*6.1)*fit
+ const major=r+fit*(length+.48*ride)
+ const minor=r-fit*(narrowing+.48*ride)
+ const shoulder=(major-minor)*crown,front=major-shoulder,back=major+shoulder
+ // A longer vertical tangent rounds the trailing end while retaining the full nose.
+ const tailHandle=minor*(.552285-.108*crown)
+ const shoulderHandle=back*(.552285-.025*crown)
+ let shape=''
+ const ca=cos(bearing),sa=sin(bearing)
+ for(let i=0;i<144;i++){
+  let u,v
+  if(i<72){
+   const t=Math.PI*(i/72-.5)
+   u=shoulder+front*cos(t);v=minor*sin(t)
+  }else{
+   const t=1-Math.abs(i-108)/36,m=1-t
+   u=shoulder*m*m*m+3*(shoulder-shoulderHandle)*m*m*t-major*t*t*(3-2*t)
+   v=(i<108?1:-1)*(minor*m*m*(1+2*t)+3*tailHandle*m*t*t)
+  }
+  const px=u*ca-v*sa,py=u*sa+v*ca
+  shape+=(i?'L':'M')+xy(px,py)
+ }
+ attr('face','d',shape+'Z')
+ attr('face','transform','translate('+xy(x,y)+')')
+ // Follow the finger without rotating the pause bars. For a moving disc,
+ // keep independent momentum in the icon after the hub changes direction.
+ const direct=(lead+2.5*crown)*fit*drawGain
+ const gl=hypot(glyphX.x,glyphY.x)
+ const swing=Math.tanh(gl/7)*(1-drag)*(rideGain-1)*6.85/Math.max(gl,.00001)
+ const common=6.85*ride*fit
+ const ix=direct*dragX+common*cx+swing*glyphX.x
+ const iy=direct*dragY+common*cy+swing*glyphY.x
+ attr('icon','transform','translate('+xy(ix,iy)+') scale('+(1-.19*press)+')')
+}
+function wave(a){
+ return 11.6*Math.tanh((wx.x*(.6*sin(a)+.5*sin(3*a)-.28*cos(2*a))+
+        wy.x*(-.6*cos(a)-.5*cos(3*a)-.28*sin(2*a)))/11.6)
+}
+const polar=(a,r)=>xy(sin(a)*r,-cos(a)*r)
+function plate(){
+ let bg='',ticks=['','']
+ for(let i=0;i<192;i++){
+  const a=tau*i/192,w=wave(a)
+  bg+=(i?'L':'M')+polar(a,106+w)
+  if(i%4===0){
+   const major=i%48===0,b=91+.60*w
+   ticks[+major]+='M'+polar(a,b)+'L'+polar(a,b-(major?16:i%16===0?10:5))
+  }
+ }
+ attr('base','d',bg+'Z');attr('minor','d',ticks[0]);attr('major','d',ticks[1])
+}
+// Separate springs keep the arrow on the finger's bearing while the trailing end stretches.
+const halfWidth=()=>rad*(19+5*hold.x)
+function spans(){
+ const half=halfWidth()
+ const limit=[0,27,50,72][tailLevel]*rad
+ const tail=s=>limit*Math.tanh(2.8*s.x)
+ const left=tail(ccw),right=tail(cw)
+ const inset=Math.max(0,half-19*rad)*.85
+ return {left:Math.max(13*rad,half+left-inset*Math.tanh(4*Math.max(0,right))),right:Math.max(13*rad,half+right-inset*Math.tanh(4*Math.max(0,left)))}
+}
+function ring(){
+ const h=hold.x,a=angle
+ const tangent=hold.to?0:5*Math.tanh((cos(a)*ax.x+sin(a)*ay.x)/5)
+ const normal=3.5*Math.tanh((sin(a)*ax.x-cos(a)*ay.x)/3.5)
+ const mid=a+.015*tangent,span=spans()
+ function sample(u){
+  const extent=u<0?span.left:span.right
+  const t=mid+u*extent
+  const R=82+.54*wave(t)+.76*normal+1.15*h*(1-u*u)
+  const stretch=Math.max(0,extent-halfWidth())
+  const thickness=14+1.12*h+.6*h*(1-u*u)-2.05*stretch*u*u
+  return {t,R,thickness}
+ }
+ let outer='',inner=''
+ rimClearance=Infinity
+ for(let j=0;j<=96;j++){
+  const u=j/48-1,l=sample(u),m=sample(-u)
+  rimClearance=Math.min(rimClearance,l.R-l.thickness)
+  outer+=(j?'L':'M')+polar(l.t,l.R+l.thickness)
+  inner+=(j?'L':'')+polar(m.t,m.R-m.thickness)
+ }
+ const l=sample(-1),r=sample(1),m=sample(0)
+ attr('rim','d',outer+'A'+xy(r.thickness,r.thickness)+' 0 0 1 '+inner+
+  'A'+xy(l.thickness,l.thickness)+' 0 0 1 '+polar(l.t,l.R+l.thickness)+'Z')
+ const turn=mid+.008*tangent
+ attr('arrow','transform','rotate('+turn/rad+') translate(0 '+(-m.R-.27*normal)+') rotate('+(.85*tangent)+') scale('+(1+.4*h)+')')
+ const deg=((Math.round(a/rad)%360)+360)%360
+ attr('north','transform','rotate('+deg+' 10 10)')
+ $('#bearing output').textContent=String(deg).padStart(3,'0')+'°'
+}
+function frame(){plate();ring();center()}
+let inertia={x:0,y:0,time:-10},clock=0
+function move(x,y){
+ const prev=pos
+ place(x,y)
+ const dt=clamp(clock-inertia.time,.008,.04),scale=220/pad.offsetWidth
+ for(const key of ['x','y']){
+  const d=(pos[key]-prev[key])*scale
+  const s=key==='x'?wx:wy,mark=key==='x'?ax:ay
+  const hub=key==='x'?hubX:hubY
+  const gl=key==='x'?glyphX:glyphY
+  gl.x=clamp(gl.x-.1*d,-11,11)
+  gl.v=clamp(gl.v-2.65*d,-130,130)
+  // Displacement impulses aggregate even when several events share a frame.
+  hub.v=clamp(hub.v-3.45*d,-132,132)
+  hub.x=clamp(hub.x-.083*d,-11,11)
+  s.v=clamp(s.v-3.85*d,-173,173)
+  mark.v=clamp(mark.v-1.35*d,-100,100)
+  inertia[key]+=(clamp(d/dt*.71,-334,334)-inertia[key])*dt/(dt+.012)
+ }
+ inertia.time=clock
+}
+function coast(){
+ if(inertia.time<0)return
+ // Carry the disc through the stop, then let it overshoot and settle.
+ glyphX.v=.39*glyphX.v+.63*inertia.x
+ glyphY.v=.39*glyphY.v+.63*inertia.y
+ hubX.v=.36*hubX.v+.68*inertia.x
+ hubY.v=.36*hubY.v+.68*inertia.y
+ wx.v=.58*wx.v+inertia.x;wy.v=.58*wy.v+inertia.y
+ ax.v+=.51*inertia.x;ay.v+=.51*inertia.y
+ inertia={x:0,y:0,time:-10}
+}
+function steer(a){
+ const delta=Math.atan2(sin(a-angle),cos(a-angle))
+ if(!hold.to){
+  ccw.x=ccw.v=cw.x=cw.v=0
+ }else if(tailLevel&&Math.abs(delta)>1e-6){
+  const trailing=delta>0?ccw:cw,leading=delta>0?cw:ccw
+  const d=Math.abs(delta)
+  const fade=Math.exp(-d*6)
+  leading.x*=fade
+  leading.v*=fade
+  trailing.x=Math.min(.92,trailing.x+1.05*d)
+ }
+ angle=a;hold.to=1
+}
+function pull(x,y){
+ const dist=hypot(x,y)
+ const reach=Math.tanh(Math.max(0,dist-1.5)/38)/Math.max(.001,dist)
+ p.to=1;dx.to=x*reach;dy.to=y*reach
+}
+function release(){
+ p.to=dx.to=dy.to=hold.to=0
+ coast();mode='';pointer=null;start()
+}
+function relative(ev){
+ const rect=dial.getBoundingClientRect()
+ return {x:220*((ev.clientX-rect.left)/rect.width-.5),y:220*((ev.clientY-rect.top)/rect.height-.5)}
+}
+function input(ev){
+ if(ev.pointerId!==pointer)return
+ const {x,y}=relative(ev)
+ if(mode==='center')pull(x-gripX,y-gripY)
+ if(mode==='ring'&&hypot(x,y)>20)steer(Math.atan2(x,-y))
+ if(mode==='move')move(ev.clientX-grab.x,ev.clientY-grab.y)
+ start()
+}
+for(const el of [dial,grip]){
+ el.onpointerdown=ev=>{
+  if(ev.button!==0||pointer!==null)return
+  ev.preventDefault()
+  stopDemo()
+  const {x,y}=relative(ev)
+  if(el===dial&&hypot(x,y)>110)return
+  mode=el===grip?'move':hypot(x,y)<62?'center':'ring'
+  gripX=x;gripY=y
+  pointer=ev.pointerId;el.setPointerCapture(pointer)
+  grab={x:ev.clientX-pos.x,y:ev.clientY-pos.y};input(ev)
+ }
+ el.onpointermove=input
+ el.onpointerup=ev=>{if(ev.pointerId===pointer){if(mode==='ring')input(ev);release()}}
+ el.onpointercancel=el.onlostpointercapture=ev=>{if(ev.pointerId===pointer)release()}
+ el.oncontextmenu=ev=>ev.preventDefault()
+}
+dial.onkeydown=ev=>{
+ if(![' ','Enter','ArrowLeft','ArrowRight'].includes(ev.key))return
+ ev.preventDefault();stopDemo()
+ if(ev.key.startsWith('Arrow'))steer(angle+(ev.key==='ArrowLeft'?-1:1)*rad*12)
+ else pull(30,-18)
+ start()
+}
+dial.onkeyup=dial.onblur=()=>{if(!demo&&pointer===null)release()}
+grip.onclick=ev=>{if(ev.detail===0)show('move')}
+function tune(id,value,play=false){
+ const input=$('#'+id)
+ input.value=value
+ const v=Number(input.value)
+ if(id==='drawGain')drawGain=v;else rideGain=v
+ input.style.setProperty('--pos',(v-1)*100/3+'%')
+ $('#'+id+'Val').textContent=v.toFixed(1)+'×'
+ input.setAttribute('aria-valuetext',v.toFixed(1)+' 倍')
+ input.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.gain===v)))
+ if(play)show(id==='drawGain'?'center':'move')
+}
+for(const id of ['drawGain','rideGain']){
+ const slider=$('#'+id)
+ tune(id,slider.value)
+ slider.oninput=()=>tune(id,slider.value)
+ slider.onchange=()=>tune(id,slider.value,true)
+ slider.parentElement.querySelectorAll('button').forEach(b=>b.onclick=()=>tune(id,b.dataset.gain,true))
+}
+const lengths=[...document.querySelectorAll('#tails button')]
+function chooseTail(value){
+ tailLevel=value
+ lengths.forEach((el,i)=>el.setAttribute('aria-pressed',String(i===value)))
+}
+chooseTail(tailLevel)
+lengths.forEach((el,i)=>el.onclick=()=>{chooseTail(i);show('ring')})
+$('#defaults').onclick=()=>{tune('drawGain',4);tune('rideGain',2);chooseTail(1);reset()}
+const guide=[...document.querySelectorAll('[data-demo]')]
+function select(name){guide.forEach(el=>el.classList.toggle('active',el.dataset.demo===name))}
+function stopDemo(){
+ if(!demo)return
+ demo=null;spot.style.display='none';select('');release()
+ $('#run span').textContent='连续演示';attr('play','d','M6 4L16 10L6 16Z')
+}
+function show(name){
+ if(pointer!==null)return
+ if(demo?.phase==='move')place(demo.x,demo.y)
+ stopDemo();release()
+ for(const s of [hold,ccw,cw,p,dx,dy,trailX,trailY,hubX,hubY,wx,wy,ax,ay,glyphX,glyphY])s.x=s.to=s.v=0
+ demo={time:0,which:name,initial:angle,phase:'',x:pos.x,y:pos.y}
+ $('#run span').textContent='停止演示';attr('play','d','M5 5H15V15H5Z');start()
+}
+function animateDemo(dt){
+ demo.time+=dt
+ let t=demo.time,name=demo.which
+ spot.style.display='none'
+ function finger(x,y){
+  spot.style.display='block'
+  spot.setAttribute('cx',x);spot.setAttribute('cy',y)
+ }
+ if(name==='all'){
+   name=t<3.5?'center':t<8.2?'ring':'move'
+   t-=name==='center'?0:name==='ring'?3.5:8.2
+ }
+ if(name!==demo.phase){demo.phase=name;select(name)}
+ if(name==='center'){
+  if(t<2.6){
+   const ease=u=>.5-.5*cos(Math.PI*clamp(u,0,1))
+   const a=Math.PI*.54*ease((t-1.92)/.38)
+   const d=47*ease((t-.22)/.22)-94*ease((t-1.05)/.28)
+   pull(d*cos(a),d*sin(a))
+   finger(d*cos(a),d*sin(a))
+  }else p.to=dx.to=dy.to=0
+ }else if(name==='ring'){
+  if(t<3.98){
+   const ease=u=>.5-.5*cos(Math.PI*clamp(u,0,1))
+   // Keep a little velocity right up to the reversal and the final stop.
+   const sweep=u=>.55*ease(u)+.45*clamp(u,0,1)
+   const offset=134*sweep((t-.28)/.86)-234*sweep((t-1.14)/1.06)+100*(1-cos(Math.PI*.5*clamp((t-2.83)/.56,0,1)))
+   steer(demo.initial+offset*rad)
+   finger(104*sin(angle),-104*cos(angle))
+  }else hold.to=0
+ }else{
+  const d=demo.x>home.x?-1:1,sign=demo.y>home.y?-1:1
+  const x=Math.min(limit.x*.44,164),y=Math.min(limit.y*.38,58)
+  if(t<.32||t>1.96&&t<2.32){
+   const f=t<.32?t/.32:1-(t-1.96)/.36
+   move(demo.x+d*x*f,demo.y+sign*y*f)
+  }else if(t>=2.32)place(demo.x,demo.y)
+ }
+ if(t>(name==='move'?4.1:name==='center'?3.5:4.7)&&(!demo||demo.which!=='all'||name==='move'))stopDemo()
+}
+function tick(now){
+ raf=0
+ const dt=Math.min((now-last)/1000,.044)*rate
+ last=now;clock+=dt
+ if(demo)animateDemo(dt)
+ if(clock-inertia.time>.042)coast()
+ for(let t=0;t<dt;t+=.004){
+   const h=Math.min(.004,dt-t)
+   integrate(p,p.to?33:21,p.to?.82:.46,h)
+   for(const s of [dx,dy])integrate(s,31,.68,h)
+   trailX.to=dx.x;trailY.to=dy.x
+   for(const s of [trailX,trailY])integrate(s,16,.58,h)
+   for(const s of [hubX,hubY])integrate(s,12.4,.245,h)
+   for(const s of [glyphX,glyphY])integrate(s,11.6,.264,h)
+   integrate(hold,hold.to?32:23,.84,h)
+   for(const tail of [ccw,cw])integrate(tail,19,.82,h)
+   for(const s of [wx,wy])integrate(s,14.6,.19,h)
+   for(const s of [ax,ay])integrate(s,14.1,.244,h)
+ }
+ frame()
+ if(demo||inertia.time>=0||springs.some(s=>Math.abs(s.x-s.to)+Math.abs(s.v)>.00015))raf=requestAnimationFrame(tick)
+}
+function start(){if(!raf){last=performance.now();raf=requestAnimationFrame(tick)}}
+$('#slow').onclick=()=>{rate=rate===1?.4:1;$('#slow').setAttribute('aria-pressed',String(rate!==1))}
+$('#run').onclick=()=>demo?stopDemo():show('all')
+guide.forEach(el=>el.onclick=()=>show(el.dataset.demo))
+function reset(){
+ stopDemo();release();angle=37*rad
+ for(const s of springs)s.x=s.to=s.v=0
+ layout();frame()
+}
+$('#reset').onclick=reset
+window.addEventListener('blur',()=>{stopDemo();release()})
+window.addEventListener('resize',reset)
+new ResizeObserver(entries=>{if(!pointer&&!demo)layout()}).observe(stage)
+reset()
+</script></body></html>
